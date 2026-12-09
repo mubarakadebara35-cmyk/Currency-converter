@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import Test from "./test";
+
 const App = () => {
   const [amount, setAmount] = useState(1);
   const [fromCurrency, setFromCurrency] = useState("USD");
@@ -29,15 +30,15 @@ const App = () => {
 
     try {
       const response = await fetch(
-        `https://frankfurter.app{amount}&from=${fromCurrency}&to${toCurrency}`,
+        `https://api.frankfurter.dev/v1/latest?base=${fromCurrency}&symbols=${toCurrency}`,
       );
 
       if (!response.ok) {
         throw new Error("Failed To Fetch Exchange Rate");
       }
 
-      const data = await resolveConfig.json();
-      setResult(data.rates[toCurrency].toFixed(2));
+      const data = await response.json();
+      setResult((Number(amount) * data.rates[toCurrency]).toFixed(2));
     } catch (err) {
       setError("Error Fetching Conversion Rate. Please Try Again");
     } finally {
@@ -94,37 +95,30 @@ const App = () => {
             </select>
           </div>
         </section>
-
-        <button 
-        className="convert-btn"
-        onClick={handleConvert}
-        disabled={reloading}>
-          {reloading? "Converting..." : "Convert Currency"}
+         
+        <button
+          className="convert-btn"
+          onClick={handleConvert}
+          disabled={reloading}
+        >
+          {reloading ? "Converting..." : "Convert Currency"}
         </button>
+        
+        {error && <p style={{ color: "red", marginTop: "10px" }}>{error}</p>}
 
-      {error && <p
-       style={{color:"red",marginTop:"10px"}}
-      >{error}</p>}
-
-     {result !== null && !error && (
-
-    <div className="result">
-       <h2>Conversion Result</h2>
-     <p>
-       <strong>
-             {amount} {fromCurrency} = {result} {toCurrency}
-       </strong>
-    </p>
-    </div>
-
-     )
-
-
-
-
-     }    
+        {result !== null && !error && (
+          <div className="result">
+            <h2>Conversion Result</h2>
+            <p>
+              <strong>
+                {amount} {fromCurrency} = {result} {toCurrency}
+              </strong>
+            </p>
+          </div>
+        )}
       </section>
     </div>
   );
 };
+
 export default App;
